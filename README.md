@@ -1,7 +1,9 @@
-# Tauri + Vanilla TS
+# Todo List Desktop App
 
-This template should help get you started developing with Tauri in vanilla HTML, CSS and Typescript.
+A desktop app to help me manage and keep track of my tasks and priorities
 
-## Recommended IDE Setup
+- Front-end: Typescript
+- Back-end: Rust / Tauri
 
-- [VS Code](https://code.visualstudio.com/) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)
+Learned and expanded on the following tutorial:
+https://youtu.be/KhAkFqUi9l0?si=ypGPMAzMZ6Dp-aOF
