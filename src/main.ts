@@ -1,5 +1,6 @@
 import {$, $t, must} from "./utils.ts"
 import {invoke} from "@tauri-apps/api/core";
+// https://youtu.be/KhAkFqUi9l0?si=EzLpkxv1Ap9aDC9D&t=1118
 
 interface Todo {
   id: number
@@ -32,22 +33,18 @@ window.addEventListener("DOMContentLoaded", async () => {
       "Todo input field not found"
     ) as HTMLInputElement
 
-    const todoItem: Todo = await invoke("create_todo_item", {
-      todoText: inputField.value
-    })
+    try {
+      const todoItem: Todo = await invoke("create_todo_item", {
+        todoText: inputField.value
+      })
 
-    root.insertAdjacentHTML("beforeend", `
+      root.insertAdjacentHTML("beforeend", `
       <article style="margin-block: 1rem;">
         <h1>${todoItem.id} ${todoItem.text}</h1>
       </article>
     `)
+    } catch (e) {
+      console.error(e)
+    }
   })
-
-  // let greeting = await invoke("greet", {
-  //   name: "Hart",
-  // })
-  //
-  // root.innerHTML = `
-  //   <h1>${greeting}</h1>
-  // `
 });

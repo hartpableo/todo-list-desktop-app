@@ -1,4 +1,6 @@
 use serde::{Deserialize, Serialize};
+use std::sync::Mutex;
+use tauri::State;
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 // @todo: support "tags" so i can tag by client/project for example
@@ -8,19 +10,35 @@ struct Todo {
     done: bool,
 }
 
+#[derive(Serialize, Deserialize, Debug, Clone, Default)]
+struct TodoStore {
+    todo_items: Vec<Todo>,
+    next_id: u32,
+}
+
 #[tauri::command]
-fn create_todo_item(todo_text: String) -> Result<Todo, String> {
+fn create_todo_item(
+    state: State<'_, Mutex<TodoStore>>,
+    todo_text: String
+) -> Result<Todo, String> {
     let todo_text_sanitized = todo_text.trim().to_string();
 
     if todo_text_sanitized.is_empty() {
         return Err("Todo item cannot be empty".into());
     }
 
-    Ok(Todo {
-        id: 0,
-        text: todo_text_sanitized,
+    let mut store = state.lock().map_err(|e| e.to_string())?;
+
+    store.next_id += 1;
+    let todo = Todo {
+        id: store.next_id,
+        text: todo_text,
         done: false,
-    })
+    };
+
+    store.todo_items.push(todo.clone());
+
+    Ok(todo)
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
