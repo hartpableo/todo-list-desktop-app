@@ -5,7 +5,7 @@ use tauri::State;
 #[derive(Serialize, Deserialize, Debug, Clone)]
 // @todo: support "tags" so i can tag by client/project for example
 struct Todo {
-    id: i32,
+    id: u32,
     text: String,
     done: bool,
 }
@@ -14,6 +14,12 @@ struct Todo {
 struct TodoStore {
     todo_items: Vec<Todo>,
     next_id: u32,
+}
+
+#[tauri::command]
+fn get_todo_items(state: State<'_, Mutex<TodoStore>>) -> Result<Vec<Todo>, String> {
+    let store = state.lock().map_err(|e| e.to_string())?;
+    Ok(store.todo_items.clone())
 }
 
 #[tauri::command]
@@ -44,9 +50,11 @@ fn create_todo_item(
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .manage(Mutex::new(TodoStore::default()))
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
-            create_todo_item
+            create_todo_item,
+            get_todo_items,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -2,12 +2,6 @@ import {$, $t, must} from "./utils.ts"
 import {invoke} from "@tauri-apps/api/core";
 // https://youtu.be/KhAkFqUi9l0?si=EzLpkxv1Ap9aDC9D&t=1118
 
-interface Todo {
-  id: number
-  text: string
-  done: boolean
-}
-
 window.addEventListener("DOMContentLoaded", async () => {
   let root = must(
     $("#root"),
@@ -47,4 +41,26 @@ window.addEventListener("DOMContentLoaded", async () => {
       console.error(e)
     }
   })
+
+  const todoItems = getAllTodoItems()
+    .then(function(r) {
+      const frag = document.createDocumentFragment();
+      r.forEach(function (e) {
+        frag.insertAdjacentHTML("beforeend", `
+          <article style="margin-block: 1rem;">
+            <h1>${todoItem.id} ${todoItem.text}</h1>
+          </article>
+        `)
+      })
+      root.append(frag)
+    })
 });
+
+async function getAllTodoItems(): Todo[] {
+  try {
+    const items = await invoke("get_todo_items");
+    return items;
+  } catch (e) {
+    console.error(e)
+  }
+}
