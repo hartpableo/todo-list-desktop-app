@@ -1,5 +1,5 @@
 // https://youtu.be/KhAkFqUi9l0?si=EzLpkxv1Ap9aDC9D&t=1118
-import {initForm, $, must, refresh, showMessage, deleteTodoItem} from "./utils.ts"
+import {initForm, $, must, refresh, showMessage, deleteTodoItem, initHideDoneItemsToggle} from "./utils.ts"
 import {Todo} from "./interface.ts";
 import {invoke} from "@tauri-apps/api/core";
 import {MessageTypeEnum} from "./enum.ts";
@@ -16,6 +16,10 @@ export let todoInput: HTMLInputElement;
 export let setTodoInput = (el: HTMLInputElement) => todoInput = el
 export let tagInput: HTMLInputElement;
 export let setTagInput = (el: HTMLInputElement) => tagInput = el
+
+// State
+export let hideDoneItems: boolean = false;
+export let setHideDoneItems = (newValue: boolean) => hideDoneItems = newValue
 
 window.addEventListener("DOMContentLoaded", async () => {
   todoItemsWrapper = must(
@@ -38,12 +42,14 @@ window.addEventListener("DOMContentLoaded", async () => {
   }
 
   initForm()
+  initHideDoneItemsToggle()
 
   await refresh()
 
-  // Add event listener for "delete todo item" buttons
   document.addEventListener("click", function (event) {
     const target = event.target as Element
+
+    // Handle delete todo item
     const deleteBtn = target.closest(".delete")
     if (deleteBtn) {
       event.preventDefault()
@@ -54,6 +60,26 @@ window.addEventListener("DOMContentLoaded", async () => {
 
       if (confirm("Remove this todo item?")) {
         deleteTodoItem(Number(item.dataset.id)).then()
+      }
+    }
+
+    // Handle mark todo item as done
+    const todoItemEl = target.closest(".todo-item") as HTMLElement
+    if (todoItemEl) {
+      event.preventDefault()
+      const isDone = todoItemEl.dataset.done === "1"
+      const targetId = Number(todoItemEl.dataset.id)
+      const checkbox = must(
+        $("input[type=checkbox]", todoItemEl),
+        "Checkbox in todo item not found"
+      ) as HTMLInputElement
+
+      if (isDone) {
+        checkbox.removeAttribute("checked")
+        todoItemEl.dataset.done = "0"
+      } else {
+        checkbox.setAttribute("checked", "")
+        todoItemEl.dataset.done = "1"
       }
     }
   })

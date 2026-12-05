@@ -3,12 +3,15 @@ import {MessageInterface, Todo} from "./interface.ts";
 import {
   setTagInput,
   setTodoForm,
-  setTodoInput, setTodoItems,
+  setTodoInput,
+  setTodoItems,
+  setHideDoneItems,
   tagInput,
   TODO_ITEMS,
   todoForm,
   todoInput,
-  todoItemsWrapper
+  todoItemsWrapper,
+  hideDoneItems,
 } from "./main.ts";
 import {MessageTypeEnum} from "./enum.ts";
 
@@ -96,6 +99,11 @@ export async function refresh() {
   todoInput.value = ""
   tagInput.value = ""
 
+  // Filter out done items if "hide done items" is enabled
+  let items = hideDoneItems
+    ? items.filter(item => !item.done)
+    : TODO_ITEMS
+
   if (!TODO_ITEMS.length) {
     todoItemsWrapper.innerHTML = `
       <h4 style="margin-block: .75em; text-align: center; width: 100%;">No todo items yet...</h4>
@@ -108,7 +116,7 @@ export async function refresh() {
   list.className = "tasks-list"
 
   // Todo Items
-  TODO_ITEMS.forEach(function (todoItem) {
+  items.forEach(function (todoItem) {
     const itemFrag = must(
       $t("todo-item"),
       "Todo Item template not found"
@@ -120,6 +128,7 @@ export async function refresh() {
     itemEl.id = `todo-${String(todoItem.id)}`
     itemEl.className = "todo-item"
     itemEl.setAttribute("data-id", String(todoItem.id))
+    itemEl.setAttribute("data-done", String(todoItem.done ? "1" : "0"))
     fillParts(itemEl, {
       content: todoItem.text,
       tag: todoItem.tag
@@ -208,4 +217,16 @@ export async function deleteTodoItem(id: number) {
   } finally {
     await refresh()
   }
+}
+
+export function initHideDoneItemsToggle() {
+  const toggle = must(
+    $("[name=hide_done]"),
+    "Hide done items toggle is not found"
+  ) as HTMLInputElement
+
+  toggle.addEventListener("change", async function (event) {
+    setHideDoneItems(toggle.checked)
+    await refresh()
+  })
 }
