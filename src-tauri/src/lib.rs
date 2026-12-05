@@ -68,7 +68,7 @@ fn create_todo_item(
         id: store.current_id,
         text: todo_text,
         done: false,
-        tag: tag_sanitized
+        tag: tag_sanitized,
     };
 
     store.todo_items.push(todo.clone());
@@ -78,10 +78,21 @@ fn create_todo_item(
 }
 
 #[tauri::command]
-fn delete_todo_item(app: AppHandle, state: State<'_, Mutex<TodoStore>>, todo_id: u32) {
-    let mut store = state.lock().map_err(|e| e.to_string()).unwrap();
-    store.todo_items.retain(|todo| todo.id != todo_id);
+fn delete_todo_item(
+    app: AppHandle,
+    state: State<'_, Mutex<TodoStore>>,
+    todo_id: u32,
+) -> Result<Todo, String> {
+    let mut store = state.lock().map_err(|e| e.to_string())?;
+    let index = store
+        .todo_items
+        .iter()
+        .position(|x| x.id == todo_id)
+        .ok_or_else(|| format!("Todo item {} not found", todo_id))?;
+    let removed = store.todo_items.remove(index);
     let _ = save(&app, &store);
+
+    Ok(removed)
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]

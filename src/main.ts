@@ -1,5 +1,5 @@
 // https://youtu.be/KhAkFqUi9l0?si=EzLpkxv1Ap9aDC9D&t=1118
-import renderForm, {$, must, refresh, showMessage} from "./utils.ts"
+import {renderForm, $, must, refresh, showMessage, deleteTodoItem} from "./utils.ts"
 import {Todo} from "./interface.ts";
 import {invoke} from "@tauri-apps/api/core";
 import {MessageTypeEnum} from "./enum.ts";
@@ -51,4 +51,20 @@ window.addEventListener("DOMContentLoaded", async () => {
   renderForm()
 
   await refresh()
+
+  // Add event listener for "delete todo item" buttons
+  document.addEventListener("click", function (event) {
+    const deleteBtn = event.target.closest(".delete")
+    if (deleteBtn) {
+      event.preventDefault()
+      const item = deleteBtn.closest(".todo-item")
+      if (!item || item.dataset.id === null) {
+        return
+      }
+
+      if (confirm("Remove this todo item?")) {
+        deleteTodoItem(item.dataset.id).then()
+      }
+    }
+  })
 });

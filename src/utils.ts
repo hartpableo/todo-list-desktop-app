@@ -3,7 +3,8 @@ import {MessageInterface, Todo} from "./interface.ts";
 import {
   setTagInput,
   setTodoForm,
-  setTodoInput, tagInput,
+  setTodoInput,
+  tagInput,
   TODO_ITEMS,
   todoForm,
   todoFormWrapper,
@@ -101,10 +102,17 @@ export async function refresh() {
 
   // Todo Items
   TODO_ITEMS.forEach(function (todoItem) {
-    const itemEl = must(
+    const itemFrag = must(
       $t("todo-item"),
       "Todo Item template not found"
     )
+    const itemEl = must(
+      $("label", itemFrag),
+      "Todo Item element not found"
+    )
+    itemEl.id = `todo-${String(todoItem.id)}`
+    itemEl.className = "todo-item"
+    itemEl.setAttribute("data-id", String(todoItem.id))
     fillParts(itemEl, {
       content: todoItem.text,
       tag: todoItem.tag
@@ -114,7 +122,7 @@ export async function refresh() {
   todoItemsWrapper.replaceChildren(list)
 }
 
-function renderForm() {
+export function renderForm() {
   if (!todoForm || !todoInput) {
     const formFrag = must(
       $t("todo-form"),
@@ -172,4 +180,26 @@ function renderForm() {
   todoFormWrapper.append(todoForm)
 }
 
-export default renderForm
+export async function deleteTodoItem(id: number) {
+  try {
+    const removed = await invoke("delete_todo_item", {
+      todoId: Number(id)
+    })
+
+    showMessage([{
+      type: MessageTypeEnum.Info,
+      message: `Todo item removed: ${removed.text}`
+    }])
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e)
+    console.error(message)
+    showMessage([
+      {
+        type: MessageTypeEnum.Error,
+        message: message
+      }
+    ])
+  } finally {
+    await refresh()
+  }
+}
