@@ -1,22 +1,32 @@
-import {$, $t, must} from "./utils.ts"
+import {$, $t, must, refresh} from "./utils.ts"
 import {invoke} from "@tauri-apps/api/core";
 import {Todo} from "./interface.ts";
 // https://youtu.be/KhAkFqUi9l0?si=EzLpkxv1Ap9aDC9D&t=1118
 
+export let root: Element
+export let todoFormWrapper: Element
+export let todoItemsWrapper: Element
+
 window.addEventListener("DOMContentLoaded", async () => {
-  let root = must(
+  root = must(
     $("#root"),
     "Root element not found"
   )
+
+  todoItemsWrapper = must(
+    $("#todo-items-loc"),
+    "Todo Items wrapper element is not found"
+  )
+
   const noteFormFragment = must(
-    $t("note-form"),
+    $t("todo-form"),
     "Note form template not found"
   )
 
   root.append(noteFormFragment)
 
   const noteForm = must(
-    $("#note-form", root),
+    $("#todo-form", root),
     "Note form element not found"
   ) as HTMLFormElement
 
@@ -43,27 +53,21 @@ window.addEventListener("DOMContentLoaded", async () => {
     }
   })
 
-  const todoItems = await getAllTodoItems()
+  await refresh()
 
-  if (!todoItems) {
-    console.error("Todo Items not fetched")
-    return
-  }
-
-  const frag = document.createDocumentFragment()
-  todoItems.forEach(function (item) {
-    const itemEl = document.createElement("article")
-    itemEl.style.marginBlock = "1rem"
-    itemEl.innerHTML = `<h3>${item.id} ${item.text}</h3>`
-    frag.append(itemEl)
-  })
-  root.append(frag)
+  // const todoItems = await getAllTodoItems()
+  //
+  // if (!todoItems) {
+  //   console.error("Todo Items not fetched")
+  //   return
+  // }
+  //
+  // const frag = document.createDocumentFragment()
+  // todoItems.forEach(function (item) {
+  //   const itemEl = document.createElement("article")
+  //   itemEl.style.marginBlock = "1rem"
+  //   itemEl.innerHTML = `<h3>${item.id} ${item.text}</h3>`
+  //   frag.append(itemEl)
+  // })
+  // root.append(frag)
 });
-
-async function getAllTodoItems(): Promise<Todo[] | undefined> {
-  try {
-    return await invoke("get_todo_items");
-  } catch (e) {
-    console.error(e)
-  }
-}

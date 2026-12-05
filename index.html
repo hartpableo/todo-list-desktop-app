@@ -3,21 +3,31 @@
 <head>
   <meta charset="UTF-8"/>
   <link rel="stylesheet" href="/src/pico.classless.css"/>
+  <link rel="stylesheet" href="/src/style.css"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Tauri App</title>
   <script type="module" src="/src/main.ts" defer></script>
 </head>
 <body>
 <div id="messages"></div>
-<div id="root"></div>
-<template data-tpl="note-form">
-  <form method="post" id="note-form">
+<div id="root">
+  <div id="todo-form-loc"></div>
+  <div id="todo-items-loc"></div>
+</div>
+<template data-tpl="todo-form">
+  <form method="post" id="todo-form">
     <label>
       <span>Note:</span>
       <input type="text" name="todo_text">
     </label>
     <button type="submit">Create note</button>
   </form>
+</template>
+<template data-tpl="todo-item">
+  <label>
+    <input type="checkbox">
+    <span data-part="content"></span>
+  </label>
 </template>
 </body>
 </html>
