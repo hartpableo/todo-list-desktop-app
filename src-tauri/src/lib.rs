@@ -71,6 +71,12 @@ fn create_todo_item(
     Ok(todo)
 }
 
+fn delete_todo_item(app: &AppHandle, state: State<'_, Mutex<TodoStore>>, todo_id: u32) {
+    let store = state.lock().map_err(|e| e.to_string()).unwrap();
+    store.todo_items.retain(|todo| todo.id != todo_id);
+    save(&app, &store);
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
