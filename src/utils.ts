@@ -1,7 +1,6 @@
 import {invoke} from "@tauri-apps/api/core";
-import {MessageTypeEnum} from "./enum.ts";
-import {MessageInterface} from "./interface.ts";
-import {todoItemsWrapper} from "./main.ts";
+import {MessageInterface, Todo} from "./interface.ts";
+import {setTodoForm, TODO_ITEMS, todoForm, todoFormWrapper, todoItemsWrapper} from "./main.ts";
 
 export function $<T extends Element = Element>(
   selector: string,
@@ -83,34 +82,59 @@ export function showMessage(messages: MessageInterface[]) {
 }
 
 export async function refresh() {
-  try {
-    const todoItems = await invoke("get_todo_items")
-    if (!todoItems || !Array.isArray(todoItems)) {
-      showMessage([{
-        type: MessageTypeEnum.Error,
-        message: "Todo items not found"
-      }])
-      return
-    }
+  // Clear form input field
+  const inputField = must($())
 
-    const list = document.createElement("ol")
-    list.id = "tasks-list"
-    list.className = "tasks-list"
+  const list = document.createElement("ol")
+  list.id = "tasks-list"
+  list.className = "tasks-list"
 
-    const todoItemTemplate = must(
-      $t("todo-item"),
-      "Todo Item template not found"
-    )
+  const todoItemTemplate = must(
+    $t("todo-item"),
+    "Todo Item template not found"
+  )
 
-    todoItems.forEach(function (todoItem) {
-      const itemEl = todoItemTemplate
-      fillParts(itemEl, {
-        content: todoItem.text
-      })
-      list.append(itemEl)
+  // Todo Items
+  TODO_ITEMS.forEach(function (todoItem) {
+    const itemEl = todoItemTemplate
+    fillParts(itemEl, {
+      content: todoItem.text
     })
-    todoItemsWrapper.append(list)
-  } catch (e) {
-    console.error(e)
-  }
+    list.append(itemEl)
+  })
+  todoItemsWrapper.append(list)
 }
+
+function renderForm() {
+  setTodoForm(must(
+    $t("todo-form"),
+    "Note form template not found"
+  ))
+
+  todoForm.addEventListener("submit", async function (event) {
+    event.preventDefault()
+
+    const inputField = must(
+      $("[name=todo_text]", noteForm),
+      "Todo input field not found"
+    ) as HTMLInputElement
+
+    try {
+      // @todo: disable submit
+      const todoItem: Todo = await invoke("create_todo_item", {
+        todoText: inputField.value
+      })
+      TODO_ITEMS.push(todoItem)
+      await refresh()
+    } catch (e) {
+      // @todo: fail loudly
+      console.error(e)
+    } finally {
+      // @todo: enable submit
+    }
+  })
+
+  todoFormWrapper.append(noteForm)
+}
+
+export default renderForm
