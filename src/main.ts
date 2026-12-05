@@ -6,6 +6,7 @@ import {MessageTypeEnum} from "./enum.ts";
 
 // Data
 export let TODO_ITEMS: Todo[] = [];
+export let setTodoItems = (newArray: Todo[]) => TODO_ITEMS = newArray
 
 // DOM
 export let root: Element
@@ -54,16 +55,17 @@ window.addEventListener("DOMContentLoaded", async () => {
 
   // Add event listener for "delete todo item" buttons
   document.addEventListener("click", function (event) {
-    const deleteBtn = event.target.closest(".delete")
+    const target = event.target as Element
+    const deleteBtn = target.closest(".delete")
     if (deleteBtn) {
       event.preventDefault()
-      const item = deleteBtn.closest(".todo-item")
+      const item = deleteBtn.closest(".todo-item") as HTMLElement
       if (!item || item.dataset.id === null) {
         return
       }
 
       if (confirm("Remove this todo item?")) {
-        deleteTodoItem(item.dataset.id).then()
+        deleteTodoItem(Number(item.dataset.id)).then()
       }
     }
   })

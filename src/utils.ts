@@ -3,7 +3,7 @@ import {MessageInterface, Todo} from "./interface.ts";
 import {
   setTagInput,
   setTodoForm,
-  setTodoInput,
+  setTodoInput, setTodoItems,
   tagInput,
   TODO_ITEMS,
   todoForm,
@@ -95,6 +95,14 @@ export function showMessage(messages: MessageInterface[]) {
 export async function refresh() {
   // Clear form input field
   todoInput.value = ""
+  tagInput.value = ""
+
+  if (!TODO_ITEMS.length) {
+    todoItemsWrapper.innerHTML = `
+      <h4 style="margin-block: .75em; text-align: center; width: 100%;">No todo items yet...</h4>
+    `
+    return Promise.resolve()
+  }
 
   const list = document.createElement("ol")
   list.id = "tasks-list"
@@ -181,10 +189,15 @@ export function renderForm() {
 }
 
 export async function deleteTodoItem(id: number) {
+  const todoId = Number(id)
   try {
     const removed = await invoke("delete_todo_item", {
-      todoId: Number(id)
-    })
+      todoId
+    }) as Todo
+
+    setTodoItems(TODO_ITEMS.filter(function (item) {
+      return item.id !== todoId
+    }))
 
     showMessage([{
       type: MessageTypeEnum.Info,

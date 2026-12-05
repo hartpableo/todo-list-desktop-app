@@ -1,1 +1,2 @@
+- option to keep showing or hide "done" items
 - filter by tag
