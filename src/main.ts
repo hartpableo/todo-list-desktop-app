@@ -1,5 +1,14 @@
 // https://youtu.be/KhAkFqUi9l0?si=EzLpkxv1Ap9aDC9D&t=1118
-import {initForm, $, must, refresh, showMessage, deleteTodoItem, initHideDoneItemsToggle} from "./utils.ts"
+import {
+  initForm,
+  $,
+  must,
+  refresh,
+  showMessage,
+  deleteTodoItem,
+  initHideDoneItemsToggle,
+  updateDoneStatus
+} from "./utils.ts"
 import {Todo} from "./interface.ts";
 import {invoke} from "@tauri-apps/api/core";
 import {MessageTypeEnum} from "./enum.ts";
@@ -47,40 +56,43 @@ window.addEventListener("DOMContentLoaded", async () => {
   await refresh()
 
   document.addEventListener("click", function (event) {
-    const target = event.target as Element
+    const target = event.target instanceof Element ? event.target : null
+    if (!target) return
 
     // Handle delete todo item
     const deleteBtn = target.closest(".delete")
     if (deleteBtn) {
       event.preventDefault()
-      const item = deleteBtn.closest(".todo-item") as HTMLElement
-      if (!item || item.dataset.id === null) {
+      const item = deleteBtn.closest(".todo-item") as HTMLElement | null
+      if (!item?.dataset.id) {
         return
       }
 
       if (confirm("Remove this todo item?")) {
         deleteTodoItem(Number(item.dataset.id)).then()
       }
+      return
     }
 
     // Handle mark todo item as done
-    const todoItemEl = target.closest(".todo-item") as HTMLElement
+    const todoItemEl = target.closest(".todo-item") as HTMLElement | null
     if (todoItemEl) {
       event.preventDefault()
-      const isDone = todoItemEl.dataset.done === "1"
+      if (!todoItemEl.dataset.id) {
+        return
+      }
       const targetId = Number(todoItemEl.dataset.id)
       const checkbox = must(
         $("input[type=checkbox]", todoItemEl),
         "Checkbox in todo item not found"
       ) as HTMLInputElement
 
-      if (isDone) {
-        checkbox.removeAttribute("checked")
-        todoItemEl.dataset.done = "0"
-      } else {
-        checkbox.setAttribute("checked", "")
-        todoItemEl.dataset.done = "1"
-      }
+      updateDoneStatus(targetId)
+        .then(r => {
+          checkbox.checked = r.done
+          todoItemEl.dataset.done = r.done ? "1" : "0"
+        })
+        .catch(console.error)
     }
   })
 });

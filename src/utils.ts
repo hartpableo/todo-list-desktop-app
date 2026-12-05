@@ -133,6 +133,13 @@ export async function refresh() {
       content: todoItem.text,
       tag: todoItem.tag
     })
+
+    const checkbox = must(
+      $("input[type=checkbox]", itemEl),
+      "Checkbox in todo item not found"
+    ) as HTMLInputElement
+    checkbox.checked = todoItem.done
+
     list.append(itemEl)
   })
   todoItemsWrapper.replaceChildren(list)
@@ -229,4 +236,35 @@ export function initHideDoneItemsToggle() {
     setHideDoneItems(toggle.checked)
     await refresh()
   })
+}
+
+export async function updateDoneStatus(id: number): Todo {
+  try {
+    const updatedItem = await invoke("update_todo_item_done_status", {
+      todoId: id
+    })
+
+    // Update item done status in state
+    setTodoItems(TODO_ITEMS.map(function (item: Todo) {
+      return item.id === updatedItem.id
+        ? {...item, done: updatedItem.done}
+        : item
+    }))
+
+    showMessage([{
+      type: MessageTypeEnum.Info,
+      message: `Marked as ${updatedItem.done ? "done" : "undone"}: ${updatedItem.text}`
+    }])
+
+    return updatedItem
+  }  catch (e) {
+    const message = e instanceof Error ? e.message : String(e)
+    console.error(message)
+    showMessage([
+      {
+        type: MessageTypeEnum.Error,
+        message: message
+      }
+    ])
+  }
 }

@@ -95,6 +95,25 @@ fn delete_todo_item(
     Ok(removed)
 }
 
+#[tauri::command]
+fn update_todo_item_done_status(
+    app: AppHandle,
+    state: State<'_, Mutex<TodoStore>>,
+    todo_id: u32,
+) -> Result<Todo, String> {
+    let mut store = state.lock().map_err(|e| e.to_string())?;
+    let index = store
+        .todo_items
+        .iter()
+        .position(|x| x.id == todo_id)
+        .ok_or_else(|| format!("Todo item {} not found", todo_id))?;
+    store.todo_items[index].done = !store.todo_items[index].done;
+    let _ = save(&app, &store);
+    let updated_item = store.todo_items[index].clone();
+
+    Ok(updated_item)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -107,7 +126,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             create_todo_item,
             get_todo_items,
-            delete_todo_item
+            delete_todo_item,
+            update_todo_item_done_status,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
