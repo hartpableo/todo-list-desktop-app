@@ -27,15 +27,16 @@ fn todo_file(app: &AppHandle) -> Result<PathBuf, String> {
 fn save(app: &AppHandle, store: &TodoStore) -> Result<(), String> {
     let file = todo_file(app)?;
     let json = serde_json::to_string_pretty(&store).map_err(|e| e.to_string())?;
-    fs_write(&file, &json).map_err(|e| e.to_string())?;
+    std::fs::write(&file, &json).map_err(|e| e.to_string())?;
+    Ok(())
 }
 
-fn load(app: &AppHandle, store: &TodoStore) -> TodoStore {
+fn load(app: &AppHandle) -> TodoStore {
     todo_file(app)
         .ok()
-        .and_then(|file| fs::read_to_string(file).ok())
+        .and_then(|path| fs::read_to_string(path).ok())
         .and_then(|json| serde_json::from_str(&json).ok())
-        .unwrap_or_default();
+        .unwrap_or_default()
 }
 
 #[tauri::command]
@@ -46,7 +47,7 @@ fn get_todo_items(state: State<'_, Mutex<TodoStore>>) -> Result<Vec<Todo>, Strin
 
 #[tauri::command]
 fn create_todo_item(
-    app: &AppHandle,
+    app: AppHandle,
     state: State<'_, Mutex<TodoStore>>,
     todo_text: String,
 ) -> Result<Todo, String> {
@@ -57,7 +58,6 @@ fn create_todo_item(
     }
 
     let mut store = state.lock().map_err(|e| e.to_string())?;
-
     store.next_id += 1;
     let todo = Todo {
         id: store.next_id,
@@ -66,15 +66,16 @@ fn create_todo_item(
     };
 
     store.todo_items.push(todo.clone());
-    save(&app, &store)?;
+    let _ = save(&app, &store)?;
 
     Ok(todo)
 }
 
-fn delete_todo_item(app: &AppHandle, state: State<'_, Mutex<TodoStore>>, todo_id: u32) {
-    let store = state.lock().map_err(|e| e.to_string()).unwrap();
+#[tauri::command]
+fn delete_todo_item(app: AppHandle, state: State<'_, Mutex<TodoStore>>, todo_id: u32) {
+    let mut store = state.lock().map_err(|e| e.to_string()).unwrap();
     store.todo_items.retain(|todo| todo.id != todo_id);
-    save(&app, &store);
+    let _ = save(&app, &store);
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -86,7 +87,11 @@ pub fn run() {
             app.manage(Mutex::new(store));
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![create_todo_item, get_todo_items,])
+        .invoke_handler(tauri::generate_handler![
+            create_todo_item,
+            get_todo_items,
+            delete_todo_item
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
