@@ -83,7 +83,11 @@ export function showMessage(messages: MessageInterface[]) {
 
 export async function refresh() {
   // Clear form input field
-  const inputField = must($())
+  const inputField = must(
+    $("[name=todo_text]", todoForm),
+    "Input field not found"
+  ) as HTMLInputElement
+  inputField.value = ""
 
   const list = document.createElement("ol")
   list.id = "tasks-list"
@@ -106,10 +110,12 @@ export async function refresh() {
 }
 
 function renderForm() {
-  setTodoForm(must(
-    $t("todo-form"),
-    "Note form template not found"
-  ))
+  if (!todoForm) {
+    setTodoForm(must(
+      $t("todo-form"),
+      "Note form template not found"
+    ))
+  }
 
   todoForm.addEventListener("submit", async function (event) {
     event.preventDefault()
@@ -134,7 +140,7 @@ function renderForm() {
     }
   })
 
-  todoFormWrapper.append(noteForm)
+  todoFormWrapper.append(todoForm)
 }
 
 export default renderForm
