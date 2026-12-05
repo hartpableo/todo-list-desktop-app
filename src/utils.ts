@@ -1,6 +1,7 @@
 import {invoke} from "@tauri-apps/api/core";
 import {MessageInterface, Todo} from "./interface.ts";
-import {setTodoForm, TODO_ITEMS, todoForm, todoFormWrapper, todoItemsWrapper} from "./main.ts";
+import {setTodoForm, setTodoInput, TODO_ITEMS, todoForm, todoFormWrapper, todoInput, todoItemsWrapper} from "./main.ts";
+import {MessageTypeEnum} from "./enum.ts";
 
 export function $<T extends Element = Element>(
   selector: string,
@@ -83,60 +84,67 @@ export function showMessage(messages: MessageInterface[]) {
 
 export async function refresh() {
   // Clear form input field
-  const inputField = must(
-    $("[name=todo_text]", todoForm),
-    "Input field not found"
-  ) as HTMLInputElement
-  inputField.value = ""
+  todoInput.value = ""
 
   const list = document.createElement("ol")
   list.id = "tasks-list"
   list.className = "tasks-list"
 
-  const todoItemTemplate = must(
-    $t("todo-item"),
-    "Todo Item template not found"
-  )
-
   // Todo Items
   TODO_ITEMS.forEach(function (todoItem) {
-    const itemEl = todoItemTemplate
+    const itemEl = must(
+      $t("todo-item"),
+      "Todo Item template not found"
+    )
     fillParts(itemEl, {
       content: todoItem.text
     })
     list.append(itemEl)
   })
-  todoItemsWrapper.append(list)
+  todoItemsWrapper.replaceChildren(list)
 }
 
 function renderForm() {
-  if (!todoForm) {
-    setTodoForm(must(
+  if (!todoForm || !todoInput) {
+    const formFrag = must(
       $t("todo-form"),
       "Note form template not found"
+    )
+    setTodoForm(must(
+      $("form", formFrag),
+      "Note form element not found"
+    ))
+    setTodoInput(must(
+      $("[name=todo_text]", todoForm),
+      "Note form input not found"
     ))
   }
 
   todoForm.addEventListener("submit", async function (event) {
     event.preventDefault()
 
-    const inputField = must(
-      $("[name=todo_text]", noteForm),
-      "Todo input field not found"
-    ) as HTMLInputElement
+    const submitBtn = must(
+      $("button[type=submit]", todoForm),
+      "Submit button not found"
+    ) as HTMLButtonElement
 
     try {
-      // @todo: disable submit
+      submitBtn.setAttribute("disabled", "")
       const todoItem: Todo = await invoke("create_todo_item", {
-        todoText: inputField.value
+        todoText: todoInput.value
       })
       TODO_ITEMS.push(todoItem)
       await refresh()
     } catch (e) {
-      // @todo: fail loudly
       console.error(e)
+      showMessage([
+        {
+          type: MessageTypeEnum.Error,
+          message: "An error occurred on form submission"
+        }
+      ])
     } finally {
-      // @todo: enable submit
+      submitBtn.removeAttribute("disabled")
     }
   })
 

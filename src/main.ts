@@ -1,16 +1,20 @@
 // https://youtu.be/KhAkFqUi9l0?si=EzLpkxv1Ap9aDC9D&t=1118
-import renderForm, {$, must, refresh} from "./utils.ts"
+import renderForm, {$, must, refresh, showMessage} from "./utils.ts"
 import {Todo} from "./interface.ts";
 import {invoke} from "@tauri-apps/api/core";
+import {MessageTypeEnum} from "./enum.ts";
 
+// Data
 export let TODO_ITEMS: Todo[] = [];
 
+// DOM
 export let root: Element
 export let todoFormWrapper: Element
 export let todoItemsWrapper: Element
-export let todoForm: DocumentFragment | Element;
-export let setTodoForm = (el: DocumentFragment | Element) => todoForm = el;
-// @todo: set global input field variable
+export let todoForm: DocumentFragment | Element
+export let setTodoForm = (el: DocumentFragment | Element) => todoForm = el
+export let todoInput: HTMLInputElement;
+export let setTodoInput = (el: HTMLInputElement) => todoInput = el
 
 window.addEventListener("DOMContentLoaded", async () => {
   root = must(
@@ -31,9 +35,15 @@ window.addEventListener("DOMContentLoaded", async () => {
   // Get todo items data
   try {
     const todoItems: Todo[] = await invoke("get_todo_items")
-    TODO_ITEMS = [...TODO_ITEMS, ...todoItems]
+    TODO_ITEMS.push(...todoItems)
   } catch (e) {
     console.error(e)
+    showMessage([
+      {
+        type: MessageTypeEnum.Error,
+        message: "An error occurred when getting the Todo items"
+      }
+    ])
   }
 
   renderForm()
