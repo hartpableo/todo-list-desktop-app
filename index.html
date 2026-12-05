@@ -26,17 +26,12 @@
   </form>
   <div id="todo-options">
     <label>
-      <input type="checkbox" name="hide_done">
+      <input type="checkbox" role="switch" name="hide_done">
       <span>Hide "done" items</span>
     </label>
-    <div id="tags-filter-loc"></div>
   </div>
   <div id="todo-items-loc"></div>
 </div>
-
-<template data-tpl="tag-filter">
-  <button type="button" class="js-tag-filter" data-tag=""></button>
-</template>
 
 <template data-tpl="todo-item">
   <label>

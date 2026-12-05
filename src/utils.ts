@@ -7,7 +7,6 @@ import {
   tagInput,
   TODO_ITEMS,
   todoForm,
-  todoFormWrapper,
   todoInput,
   todoItemsWrapper
 } from "./main.ts";
@@ -131,7 +130,7 @@ export async function refresh() {
 }
 
 export function initForm() {
-  if (!todoForm || !todoInput) {
+  if (!todoForm || !todoInput || !tagInput) {
     setTodoForm(must(
       $("#todo-form"),
       "Note form element not found"
@@ -180,8 +179,6 @@ export function initForm() {
       submitBtn.removeAttribute("disabled")
     }
   })
-
-  todoFormWrapper.append(todoForm)
 }
 
 export async function deleteTodoItem(id: number) {

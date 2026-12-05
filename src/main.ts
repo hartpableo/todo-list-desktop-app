@@ -23,11 +23,6 @@ window.addEventListener("DOMContentLoaded", async () => {
     "Todo Items wrapper element is not found"
   )
 
-  todoFormWrapper = must(
-    $("#todo-form-loc"),
-    "Todo Form wrapper element is not found"
-  )
-
   // Get todo items data
   try {
     const todoItems: Todo[] = await invoke("get_todo_items")

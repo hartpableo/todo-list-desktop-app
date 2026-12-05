@@ -64,3 +64,43 @@ button.delete:focus-visible {
   outline-offset: 2px;
   color: #dc2626;
 }
+
+#todo-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+#todo-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-bottom: 0;
+  font-size: 0.875rem;
+  flex: 1 1 140px;
+}
+
+#todo-form label:first-child {
+  flex: 2 1 220px;
+}
+
+#todo-form input[type="text"] {
+  margin-bottom: 0;
+  padding: 0.35rem 0.6rem;
+  height: auto;
+  font-size: 0.875rem;
+}
+
+#todo-form button[type="submit"] {
+  margin-bottom: 0;
+  padding: 0.35rem 0.75rem;
+  width: auto;
+  flex: 0 0 auto;
+  font-size: 0.875rem;
+}
+
+#todo-options {
+  margin-bottom: 1.5rem;
+}
