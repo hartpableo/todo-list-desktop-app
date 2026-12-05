@@ -15,7 +15,7 @@ struct Todo {
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]
 struct TodoStore {
     todo_items: Vec<Todo>,
-    next_id: u32,
+    current_id: u32,
 }
 
 fn todo_file(app: &AppHandle) -> Result<PathBuf, String> {
@@ -63,9 +63,9 @@ fn create_todo_item(
     }
 
     let mut store = state.lock().map_err(|e| e.to_string())?;
-    store.next_id += 1;
+    store.current_id += 1;
     let todo = Todo {
-        id: store.next_id,
+        id: store.current_id,
         text: todo_text,
         done: false,
         tag: tag_sanitized
