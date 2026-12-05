@@ -9,7 +9,6 @@ export let TODO_ITEMS: Todo[] = [];
 export let setTodoItems = (newArray: Todo[]) => TODO_ITEMS = newArray
 
 // DOM
-export let root: Element
 export let todoItemsWrapper: Element
 export let todoForm: DocumentFragment | Element
 export let setTodoForm = (el: DocumentFragment | Element) => todoForm = el
@@ -19,11 +18,6 @@ export let tagInput: HTMLInputElement;
 export let setTagInput = (el: HTMLInputElement) => tagInput = el
 
 window.addEventListener("DOMContentLoaded", async () => {
-  root = must(
-    $("#root"),
-    "Root element not found"
-  )
-
   todoItemsWrapper = must(
     $("#todo-items-loc"),
     "Todo Items wrapper element is not found"
