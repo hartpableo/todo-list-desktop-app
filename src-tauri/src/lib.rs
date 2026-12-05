@@ -1,6 +1,8 @@
 use serde::{Deserialize, Serialize};
+use std::fs;
+use std::path::PathBuf;
 use std::sync::Mutex;
-use tauri::State;
+use tauri::{AppHandle, Manager, State};
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 // @todo: support "tags" so i can tag by client/project for example
@@ -16,6 +18,26 @@ struct TodoStore {
     next_id: u32,
 }
 
+fn todo_file(app: &AppHandle) -> Result<PathBuf, String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    Ok(dir.join("todos.json"))
+}
+
+fn save(app: &AppHandle, store: &TodoStore) -> Result<(), String> {
+    let file = todo_file(app)?;
+    let json = serde_json::to_string_pretty(&store).map_err(|e| e.to_string())?;
+    fs_write(&file, &json).map_err(|e| e.to_string())?;
+}
+
+fn load(app: &AppHandle, store: &TodoStore) -> TodoStore {
+    todo_file(app)
+        .ok()
+        .and_then(|file| fs::read_to_string(file).ok())
+        .and_then(|json| serde_json::from_str(&json).ok())
+        .unwrap_or_default();
+}
+
 #[tauri::command]
 fn get_todo_items(state: State<'_, Mutex<TodoStore>>) -> Result<Vec<Todo>, String> {
     let store = state.lock().map_err(|e| e.to_string())?;
@@ -24,8 +46,9 @@ fn get_todo_items(state: State<'_, Mutex<TodoStore>>) -> Result<Vec<Todo>, Strin
 
 #[tauri::command]
 fn create_todo_item(
+    app: &AppHandle,
     state: State<'_, Mutex<TodoStore>>,
-    todo_text: String
+    todo_text: String,
 ) -> Result<Todo, String> {
     let todo_text_sanitized = todo_text.trim().to_string();
 
@@ -43,6 +66,7 @@ fn create_todo_item(
     };
 
     store.todo_items.push(todo.clone());
+    save(&app, &store)?;
 
     Ok(todo)
 }
@@ -50,12 +74,13 @@ fn create_todo_item(
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .manage(Mutex::new(TodoStore::default()))
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![
-            create_todo_item,
-            get_todo_items,
-        ])
+        .setup(|app| {
+            let store = load(app.handle());
+            app.manage(Mutex::new(store));
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![create_todo_item, get_todo_items,])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
