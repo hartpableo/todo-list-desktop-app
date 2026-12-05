@@ -1,5 +1,6 @@
 import {$, $t, must} from "./utils.ts"
 import {invoke} from "@tauri-apps/api/core";
+import {Todo} from "./interface.ts";
 // https://youtu.be/KhAkFqUi9l0?si=EzLpkxv1Ap9aDC9D&t=1118
 
 window.addEventListener("DOMContentLoaded", async () => {
@@ -42,24 +43,26 @@ window.addEventListener("DOMContentLoaded", async () => {
     }
   })
 
-  const todoItems = getAllTodoItems()
-    .then(function(r) {
-      const frag = document.createDocumentFragment();
-      r.forEach(function (e) {
-        frag.insertAdjacentHTML("beforeend", `
-          <article style="margin-block: 1rem;">
-            <h1>${todoItem.id} ${todoItem.text}</h1>
-          </article>
-        `)
-      })
-      root.append(frag)
-    })
+  const todoItems = await getAllTodoItems()
+
+  if (!todoItems) {
+    console.error("Todo Items not fetched")
+    return
+  }
+
+  const frag = document.createDocumentFragment()
+  todoItems.forEach(function (item) {
+    const itemEl = document.createElement("article")
+    itemEl.style.marginBlock = "1rem"
+    itemEl.innerHTML = `<h3>${item.id} ${item.text}</h3>`
+    frag.append(itemEl)
+  })
+  root.append(frag)
 });
 
-async function getAllTodoItems(): Todo[] {
+async function getAllTodoItems(): Promise<Todo[] | undefined> {
   try {
-    const items = await invoke("get_todo_items");
-    return items;
+    return await invoke("get_todo_items");
   } catch (e) {
     console.error(e)
   }
