@@ -1,5 +1,5 @@
 // https://youtu.be/KhAkFqUi9l0?si=EzLpkxv1Ap9aDC9D&t=1118
-import {renderForm, $, must, refresh, showMessage, deleteTodoItem} from "./utils.ts"
+import {initForm, $, must, refresh, showMessage, deleteTodoItem} from "./utils.ts"
 import {Todo} from "./interface.ts";
 import {invoke} from "@tauri-apps/api/core";
 import {MessageTypeEnum} from "./enum.ts";
@@ -10,7 +10,6 @@ export let setTodoItems = (newArray: Todo[]) => TODO_ITEMS = newArray
 
 // DOM
 export let root: Element
-export let todoFormWrapper: Element
 export let todoItemsWrapper: Element
 export let todoForm: DocumentFragment | Element
 export let setTodoForm = (el: DocumentFragment | Element) => todoForm = el
@@ -49,7 +48,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     ])
   }
 
-  renderForm()
+  initForm()
 
   await refresh()
 

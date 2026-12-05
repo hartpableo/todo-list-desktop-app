@@ -130,14 +130,10 @@ export async function refresh() {
   todoItemsWrapper.replaceChildren(list)
 }
 
-export function renderForm() {
+export function initForm() {
   if (!todoForm || !todoInput) {
-    const formFrag = must(
-      $t("todo-form"),
-      "Note form template not found"
-    )
     setTodoForm(must(
-      $("form", formFrag),
+      $("#todo-form"),
       "Note form element not found"
     ))
     setTodoInput(must(
