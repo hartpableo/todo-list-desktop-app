@@ -15,6 +15,8 @@ export let todoForm: DocumentFragment | Element
 export let setTodoForm = (el: DocumentFragment | Element) => todoForm = el
 export let todoInput: HTMLInputElement;
 export let setTodoInput = (el: HTMLInputElement) => todoInput = el
+export let tagInput: HTMLInputElement;
+export let setTagInput = (el: HTMLInputElement) => tagInput = el
 
 window.addEventListener("DOMContentLoaded", async () => {
   root = must(

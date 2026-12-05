@@ -20,6 +20,10 @@
       <span>Note:</span>
       <input type="text" name="todo_text">
     </label>
+    <label>
+      <span>Tag:</span>
+      <input type="text" name="todo_tag">
+    </label>
     <button type="submit">Create note</button>
   </form>
 </template>
@@ -27,6 +31,7 @@
   <label>
     <input type="checkbox">
     <span data-part="content"></span>
+    <span>(<small data-part="tag"></small>)</span>
   </label>
 </template>
 </body>

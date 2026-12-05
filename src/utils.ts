@@ -1,6 +1,15 @@
 import {invoke} from "@tauri-apps/api/core";
 import {MessageInterface, Todo} from "./interface.ts";
-import {setTodoForm, setTodoInput, TODO_ITEMS, todoForm, todoFormWrapper, todoInput, todoItemsWrapper} from "./main.ts";
+import {
+  setTagInput,
+  setTodoForm,
+  setTodoInput, tagInput,
+  TODO_ITEMS,
+  todoForm,
+  todoFormWrapper,
+  todoInput,
+  todoItemsWrapper
+} from "./main.ts";
 import {MessageTypeEnum} from "./enum.ts";
 
 export function $<T extends Element = Element>(
@@ -97,7 +106,8 @@ export async function refresh() {
       "Todo Item template not found"
     )
     fillParts(itemEl, {
-      content: todoItem.text
+      content: todoItem.text,
+      tag: todoItem.tag
     })
     list.append(itemEl)
   })
@@ -118,6 +128,10 @@ function renderForm() {
       $("[name=todo_text]", todoForm),
       "Note form input not found"
     ))
+    setTagInput(must(
+      $("[name=todo_tag]", todoForm),
+      "Note form tag input not found"
+    ))
   }
 
   todoForm.addEventListener("submit", async function (event) {
@@ -129,18 +143,25 @@ function renderForm() {
     ) as HTMLButtonElement
 
     try {
+      const inputValue = todoInput.value
+      if (!inputValue) {
+        throw new Error("Todo text must not be empty")
+      }
+
       submitBtn.setAttribute("disabled", "")
       const todoItem: Todo = await invoke("create_todo_item", {
-        todoText: todoInput.value
+        todoText: inputValue,
+        tag: tagInput.value
       })
       TODO_ITEMS.push(todoItem)
       await refresh()
     } catch (e) {
-      console.error(e)
+      const message = e instanceof Error ? e.message : String(e)
+      console.error(message)
       showMessage([
         {
           type: MessageTypeEnum.Error,
-          message: "An error occurred on form submission"
+          message: message
         }
       ])
     } finally {

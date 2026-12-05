@@ -5,11 +5,11 @@ use std::sync::Mutex;
 use tauri::{AppHandle, Manager, State};
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
-// @todo: support "tags" so i can tag by client/project for example
 struct Todo {
     id: u32,
     text: String,
     done: bool,
+    tag: String,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]
@@ -50,8 +50,13 @@ fn create_todo_item(
     app: AppHandle,
     state: State<'_, Mutex<TodoStore>>,
     todo_text: String,
+    tag: String,
 ) -> Result<Todo, String> {
     let todo_text_sanitized = todo_text.trim().to_string();
+    let tag_sanitized = match tag.trim() {
+        "" => "general".to_string(),
+        trimmed => trimmed.to_string(),
+    };
 
     if todo_text_sanitized.is_empty() {
         return Err("Todo item cannot be empty".into());
@@ -63,6 +68,7 @@ fn create_todo_item(
         id: store.next_id,
         text: todo_text,
         done: false,
+        tag: tag_sanitized
     };
 
     store.todo_items.push(todo.clone());
