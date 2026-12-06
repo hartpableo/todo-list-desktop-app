@@ -104,7 +104,7 @@ export async function refresh() {
     ? TODO_ITEMS.filter(item => !item.done)
     : TODO_ITEMS
 
-  if (!TODO_ITEMS.length) {
+  if (!items.length) {
     todoItemsWrapper.innerHTML = `
       <h4 style="margin-block: .75em; text-align: center; width: 100%;">No todo items yet...</h4>
     `
@@ -129,6 +129,7 @@ export async function refresh() {
     itemEl.className = "todo-item"
     itemEl.setAttribute("data-id", String(todoItem.id))
     itemEl.setAttribute("data-done", String(todoItem.done ? "1" : "0"))
+
     fillParts(itemEl, {
       content: todoItem.text,
       tag: todoItem.tag
@@ -266,5 +267,11 @@ export async function updateDoneStatus(id: number): Promise<Todo | undefined> {
         message: message
       }
     ])
+  } finally {
+    await refresh()
   }
+}
+
+export function sortByTags() {
+
 }
