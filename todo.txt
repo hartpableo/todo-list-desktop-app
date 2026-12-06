@@ -1,9 +1,0 @@
-- option to keep showing or hide "done" items
-- automatically filter by tag
-  - tag
-    - item
-    - item
-    - item
-  - tag
-    - item
-    - item
