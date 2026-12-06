@@ -100,8 +100,8 @@ export async function refresh() {
   tagInput.value = ""
 
   // Filter out done items if "hide done items" is enabled
-  let items = hideDoneItems
-    ? items.filter(item => !item.done)
+  let items: Todo[] = hideDoneItems
+    ? TODO_ITEMS.filter(item => !item.done)
     : TODO_ITEMS
 
   if (!TODO_ITEMS.length) {
@@ -232,17 +232,17 @@ export function initHideDoneItemsToggle() {
     "Hide done items toggle is not found"
   ) as HTMLInputElement
 
-  toggle.addEventListener("change", async function (event) {
+  toggle.addEventListener("change", async function () {
     setHideDoneItems(toggle.checked)
     await refresh()
   })
 }
 
-export async function updateDoneStatus(id: number): Todo {
+export async function updateDoneStatus(id: number): Promise<Todo | undefined> {
   try {
     const updatedItem = await invoke("update_todo_item_done_status", {
       todoId: id
-    })
+    }) as Todo
 
     // Update item done status in state
     setTodoItems(TODO_ITEMS.map(function (item: Todo) {

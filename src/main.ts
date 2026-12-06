@@ -88,7 +88,10 @@ window.addEventListener("DOMContentLoaded", async () => {
       ) as HTMLInputElement
 
       updateDoneStatus(targetId)
-        .then(r => {
+        .then((r: Todo | undefined) => {
+          if (!r) {
+            throw new Error("Error updating todo item's done status")
+          }
           checkbox.checked = r.done
           todoItemEl.dataset.done = r.done ? "1" : "0"
         })
