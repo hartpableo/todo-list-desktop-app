@@ -111,39 +111,54 @@ export async function refresh() {
     return Promise.resolve()
   }
 
-  const list = document.createElement("ol")
-  list.id = "tasks-list"
-  list.className = "tasks-list"
+  const groupedItems = sortByTags(items)
+  const fragment = document.createDocumentFragment()
 
-  // Todo Items
-  items.forEach(function (todoItem) {
-    const itemFrag = must(
-      $t("todo-item"),
-      "Todo Item template not found"
-    )
-    const itemEl = must(
-      $("label", itemFrag),
-      "Todo Item element not found"
-    )
-    itemEl.id = `todo-${String(todoItem.id)}`
-    itemEl.className = "todo-item"
-    itemEl.setAttribute("data-id", String(todoItem.id))
-    itemEl.setAttribute("data-done", String(todoItem.done ? "1" : "0"))
+  Object.entries(groupedItems).forEach(([tag, tagItems]) => {
+    const tagGroup = document.createElement("section")
+    tagGroup.className = "tag-group"
 
-    fillParts(itemEl, {
-      content: todoItem.text,
-      tag: todoItem.tag
+    const tagHeading = document.createElement("h4")
+    tagHeading.className = "tag-heading"
+    tagHeading.textContent = tag
+
+    const list = document.createElement("ol")
+    list.className = "tasks-list"
+
+    // Todo Items
+    tagItems.forEach(function (todoItem) {
+      const itemFrag = must(
+        $t("todo-item"),
+        "Todo Item template not found"
+      )
+      const itemEl = must(
+        $("label", itemFrag),
+        "Todo Item element not found"
+      )
+      itemEl.id = `todo-${String(todoItem.id)}`
+      itemEl.className = "todo-item"
+      itemEl.setAttribute("data-id", String(todoItem.id))
+      itemEl.setAttribute("data-done", String(todoItem.done ? "1" : "0"))
+
+      fillParts(itemEl, {
+        content: todoItem.text,
+        tag: todoItem.tag
+      })
+
+      const checkbox = must(
+        $("input[type=checkbox]", itemEl),
+        "Checkbox in todo item not found"
+      ) as HTMLInputElement
+      checkbox.checked = todoItem.done
+
+      list.append(itemEl)
     })
 
-    const checkbox = must(
-      $("input[type=checkbox]", itemEl),
-      "Checkbox in todo item not found"
-    ) as HTMLInputElement
-    checkbox.checked = todoItem.done
-
-    list.append(itemEl)
+    tagGroup.append(tagHeading, list)
+    fragment.append(tagGroup)
   })
-  todoItemsWrapper.replaceChildren(list)
+
+  todoItemsWrapper.replaceChildren(fragment)
 }
 
 export function initForm() {
@@ -272,6 +287,12 @@ export async function updateDoneStatus(id: number): Promise<Todo | undefined> {
   }
 }
 
-export function sortByTags() {
-
+export function sortByTags(todoItems: Todo[]) {
+  const sortedItems: Record<string, Todo[]> = {};
+  todoItems.forEach((item: Todo) => {
+    const tag = item.tag ?? "general";
+    sortedItems[tag] ??= [];
+    sortedItems[tag].push(item);
+  });
+  return sortedItems;
 }

@@ -68,7 +68,7 @@ fn create_todo_item(
         id: store.current_id,
         text: todo_text,
         done: false,
-        tag: tag_sanitized,
+        tag: tag_sanitized.to_lowercase(),
     };
 
     store.todo_items.push(todo.clone());
