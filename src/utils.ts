@@ -118,7 +118,7 @@ export async function refresh() {
     const tagGroup = document.createElement("section")
     tagGroup.className = "tag-group"
 
-    const tagHeading = document.createElement("h4")
+    const tagHeading = document.createElement("h5")
     tagHeading.className = "tag-heading"
     tagHeading.textContent = tag
 
