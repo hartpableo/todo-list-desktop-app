@@ -1,3 +1,0 @@
-- timeout to remove shown messages
-- make elements a bit more compact for readability
-- remove "(<tag>)" in items
