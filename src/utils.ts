@@ -80,9 +80,15 @@ export function must<T>(
   return value;
 }
 
+let messageTimeoutId: ReturnType<typeof setTimeout> | undefined
+
 export function showMessage(messages: MessageInterface[]) {
   const wrapper = must($("#messages"), "Messages wrapper element not found")
   wrapper.innerHTML = ""
+
+  if (messageTimeoutId !== undefined) {
+    clearTimeout(messageTimeoutId)
+  }
 
   const itemsWrapperFrag = document.createDocumentFragment()
   messages.forEach(function (msg) {
@@ -92,6 +98,11 @@ export function showMessage(messages: MessageInterface[]) {
     itemsWrapperFrag.append(item)
   })
   wrapper.append(itemsWrapperFrag)
+
+  messageTimeoutId = setTimeout(() => {
+    wrapper.innerHTML = ""
+    messageTimeoutId = undefined
+  }, 5000)
 }
 
 export async function refresh() {
@@ -132,7 +143,7 @@ export async function refresh() {
         "Todo Item template not found"
       )
       const itemEl = must(
-        $("label", itemFrag),
+        $("div", itemFrag),
         "Todo Item element not found"
       )
       itemEl.id = `todo-${String(todoItem.id)}`
@@ -141,8 +152,7 @@ export async function refresh() {
       itemEl.setAttribute("data-done", String(todoItem.done ? "1" : "0"))
 
       fillParts(itemEl, {
-        content: todoItem.text,
-        tag: todoItem.tag
+        content: todoItem.text
       })
 
       const checkbox = must(

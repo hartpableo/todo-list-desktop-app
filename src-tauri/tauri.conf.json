@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "todo-list-app",
+  "productName": "Todo List",
   "version": "0.1.0",
   "identifier": "com.hartpableo.todo-list-app",
   "build": {
@@ -13,7 +13,7 @@
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "todo-list-app",
+        "title": "Todo List",
         "width": 800,
         "height": 600,
         "minWidth": 800,
