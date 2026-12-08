@@ -143,7 +143,7 @@ export async function refresh() {
         "Todo Item template not found"
       )
       const itemEl = must(
-        $("label", itemFrag),
+        $("div", itemFrag),
         "Todo Item element not found"
       )
       itemEl.id = `todo-${String(todoItem.id)}`
