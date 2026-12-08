@@ -80,9 +80,15 @@ export function must<T>(
   return value;
 }
 
+let messageTimeoutId: ReturnType<typeof setTimeout> | undefined
+
 export function showMessage(messages: MessageInterface[]) {
   const wrapper = must($("#messages"), "Messages wrapper element not found")
   wrapper.innerHTML = ""
+
+  if (messageTimeoutId !== undefined) {
+    clearTimeout(messageTimeoutId)
+  }
 
   const itemsWrapperFrag = document.createDocumentFragment()
   messages.forEach(function (msg) {
@@ -92,6 +98,11 @@ export function showMessage(messages: MessageInterface[]) {
     itemsWrapperFrag.append(item)
   })
   wrapper.append(itemsWrapperFrag)
+
+  messageTimeoutId = setTimeout(() => {
+    wrapper.innerHTML = ""
+    messageTimeoutId = undefined
+  }, 5000)
 }
 
 export async function refresh() {
