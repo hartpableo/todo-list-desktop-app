@@ -152,8 +152,7 @@ export async function refresh() {
       itemEl.setAttribute("data-done", String(todoItem.done ? "1" : "0"))
 
       fillParts(itemEl, {
-        content: todoItem.text,
-        tag: todoItem.tag
+        content: todoItem.text
       })
 
       const checkbox = must(
