@@ -75,17 +75,14 @@ window.addEventListener("DOMContentLoaded", async () => {
     }
 
     // Handle mark todo item as done
-    const todoItemEl = target.closest(".todo-item") as HTMLElement | null
-    if (todoItemEl) {
-      event.preventDefault()
-      if (!todoItemEl.dataset.id) {
+    if (target.matches('.todo-item input[type="checkbox"]')) {
+      const todoItemEl = target.closest(".todo-item") as HTMLElement | null
+      if (!todoItemEl?.dataset.id) {
         return
       }
+      event.preventDefault()
       const targetId = Number(todoItemEl.dataset.id)
-      const checkbox = must(
-        $("input[type=checkbox]", todoItemEl),
-        "Checkbox in todo item not found"
-      ) as HTMLInputElement
+      const checkbox = target as HTMLInputElement
 
       updateDoneStatus(targetId)
         .then((r: Todo | undefined) => {
