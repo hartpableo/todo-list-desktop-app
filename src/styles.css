@@ -2,20 +2,21 @@ body {
   width: 100%;
   max-width: 50rem;
   margin: 0 auto;
-  padding: 1rem;
+  padding: 0.75rem;
 }
 
 #messages {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
 }
 
 #messages > div {
-  padding: 0.75rem 1rem;
+  padding: 0.5rem 0.75rem;
   border-radius: 0.25rem;
   border-left: 4px solid;
+  font-size: 0.875rem;
 }
 
 #messages > div[data-type="success"] {
@@ -105,9 +106,23 @@ button.delete:focus-visible {
 }
 
 #todo-options {
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
 }
 
 .tag-heading {
   text-transform: uppercase;
+  margin-top: 0.75rem;
+  margin-bottom: 0.35rem;
+  font-size: 0.95rem;
+}
+
+#todo-items ul {
+  margin-bottom: 0.5rem;
+  padding-left: 1.25rem;
+}
+
+#todo-items li {
+  margin-bottom: 0.2rem;
+  font-size: 0.9rem;
 }
