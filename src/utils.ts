@@ -306,3 +306,33 @@ export function sortByTags(todoItems: Todo[]) {
   });
   return sortedItems;
 }
+
+export async function editTodoItem(todo: Todo): Promise<Todo | undefined> {
+  try {
+    const updatedItem = await invoke("edit_todo_item", {
+      newTodo: todo
+    }) as Todo
+
+    setTodoItems(TODO_ITEMS.map(function (item: Todo) {
+      return item.id === updatedItem.id ? updatedItem : item
+    }))
+
+    showMessage([{
+      type: MessageTypeEnum.Info,
+      message: `Updated: ${updatedItem.text}`
+    }])
+
+    return updatedItem
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e)
+    console.error(message)
+    showMessage([
+      {
+        type: MessageTypeEnum.Error,
+        message: message
+      }
+    ])
+  } finally {
+    await refresh()
+  }
+}
