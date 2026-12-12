@@ -7,7 +7,8 @@ import {
   showMessage,
   deleteTodoItem,
   initHideDoneItemsToggle,
-  updateDoneStatus
+  updateDoneStatus,
+  editTodoItem
 } from "./utils.ts"
 import {Todo} from "./interface.ts";
 import {invoke} from "@tauri-apps/api/core";
@@ -71,6 +72,61 @@ window.addEventListener("DOMContentLoaded", async () => {
       if (confirm("Remove this todo item?")) {
         deleteTodoItem(Number(item.dataset.id)).then()
       }
+      return
+    }
+
+    // Handle edit todo item
+    const editBtn = target.closest(".edit")
+    if (editBtn) {
+      event.preventDefault()
+      const itemEl = editBtn.closest(".todo-item") as HTMLElement | null
+      if (!itemEl?.dataset.id) {
+        return
+      }
+      const targetId = Number(itemEl.dataset.id)
+      const todo = TODO_ITEMS.find((t) => t.id === targetId)
+      const contentEl = itemEl.querySelector('[data-part="content"]')
+      if (!todo || !contentEl) {
+        return
+      }
+
+      const input = document.createElement("input")
+      input.type = "text"
+      input.className = "edit-input"
+      input.value = todo.text
+      contentEl.replaceWith(input)
+      input.focus()
+      input.select()
+
+      let settled = false
+      const saveEdit = async () => {
+        if (settled) return
+        settled = true
+        const newText = input.value.trim()
+        if (newText && newText !== todo.text) {
+          await editTodoItem({ ...todo, text: newText })
+        } else {
+          await refresh()
+        }
+      }
+      const cancelEdit = async () => {
+        if (settled) return
+        settled = true
+        await refresh()
+      }
+
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault()
+          saveEdit().then()
+        } else if (e.key === "Escape") {
+          e.preventDefault()
+          cancelEdit().then()
+        }
+      })
+      input.addEventListener("blur", () => {
+        saveEdit().then()
+      })
       return
     }
 

@@ -83,6 +83,24 @@ fn create_todo_item(
 }
 
 #[tauri::command]
+fn edit_todo_item(
+    app: AppHandle,
+    state: State<'_, Mutex<TodoStore>>,
+    new_todo: Todo
+) -> Result<Todo, String> {
+    let mut store = state.lock().map_err(|e| e.to_string())?;
+    let index = store
+        .todo_items
+        .iter()
+        .position(|x| x.id == new_todo.id)
+        .ok_or_else(|| format!("Todo item {} not found", new_todo.id))?;
+    store.todo_items[index] = new_todo;
+    let _ = save(&app, &store);
+
+    Ok(store.todo_items[index].clone())
+}
+
+#[tauri::command]
 fn delete_todo_item(
     app: AppHandle,
     state: State<'_, Mutex<TodoStore>>,
@@ -133,6 +151,7 @@ pub fn run() {
             get_todo_items,
             delete_todo_item,
             update_todo_item_done_status,
+            edit_todo_item,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
